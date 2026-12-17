@@ -10,12 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip v5.4 project (clean) if needed
+      - name: Unzip v6.0 project (clean) if needed
         run: |
+          # Clean stale files from previous versions so build is v6.0 source only
           rm -rf app/src/main/java/com/tanvir/routinewidget
-          rm -rf app/src/main/res/layout app/src/main/res/font app/src/main/res/drawable app/src/main/res/drawable-anydpi app/src/main/res/xml app/src/main/res/values app/src/main/assets
+          rm -rf app/src/main/res/layout app/src/main/res/font app/src/main/res/drawable app/src/main/res/drawable-anydpi app/src/main/res/drawable-nodpi app/src/main/res/xml app/src/main/res/xml-v31 app/src/main/res/values app/src/main/assets
           rm -rf app/build
-          if [ -f tanvir-routine-widget-v54.zip ]; then unzip -o tanvir-routine-widget-v54.zip; fi
+          if [ -f tanvir-routine-widget-v60.zip ]; then unzip -o tanvir-routine-widget-v60.zip; fi
           ls -la app/src/main/java/com/tanvir/routinewidget/ app/src/main/res/
       - uses: actions/setup-java@v4
         with:
@@ -24,20 +25,31 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Download Hind Siliguri fonts
+      - name: Download Anek Bangla fonts (static Regular + Bold)
         run: |
           mkdir -p app/src/main/res/font app/src/main/assets/fonts
-          curl -L -o app/src/main/res/font/hind_siliguri_regular.ttf "https://github.com/google/fonts/raw/main/ofl/hindsiliguri/HindSiliguri-Regular.ttf"
-          curl -L -o app/src/main/res/font/hind_siliguri_bold_font.ttf "https://github.com/google/fonts/raw/main/ofl/hindsiliguri/HindSiliguri-Bold.ttf"
-          cp app/src/main/res/font/hind_siliguri_regular.ttf app/src/main/assets/fonts/hind_siliguri.ttf
-          cp app/src/main/res/font/hind_siliguri_bold_font.ttf app/src/main/assets/fonts/hind_siliguri_bold.ttf
+          # Static TTFs from Google Fonts (gstatic, Anek Bangla v16).
+          curl -fL --retry 3 -o app/src/main/res/font/anek_bangla_regular.ttf "https://fonts.gstatic.com/s/anekbangla/v16/_gPW1R38qTExHg-17BhM6n66QhabMYB0fBKONtHhRSIUIre5mq3Ofm9ZIoc.ttf" || true
+          curl -fL --retry 3 -o app/src/main/res/font/anek_bangla_bold_font.ttf "https://fonts.gstatic.com/s/anekbangla/v16/_gPW1R38qTExHg-17BhM6n66QhabMYB0fBKONtHhRSIUIre5mq3OfoheIoc.ttf" || true
+          # Fallback: google-webfonts-helper zip (same static fonts).
+          if [ ! -s app/src/main/res/font/anek_bangla_regular.ttf ] || [ ! -s app/src/main/res/font/anek_bangla_bold_font.ttf ]; then
+            echo "gstatic failed, trying gwfh fallback"
+            curl -fL --retry 3 -o /tmp/anek.zip "https://gwfh.mranftl.com/api/fonts/anek-bangla?download=zip&subsets=bengali,latin&variants=regular,700&formats=ttf"
+            unzip -o /tmp/anek.zip -d /tmp/anek
+            cp /tmp/anek/anek-bangla-v16-bengali_latin-regular.ttf app/src/main/res/font/anek_bangla_regular.ttf
+            cp /tmp/anek/anek-bangla-v16-bengali_latin-700.ttf app/src/main/res/font/anek_bangla_bold_font.ttf
+          fi
+          cp app/src/main/res/font/anek_bangla_regular.ttf app/src/main/assets/fonts/anek_bangla.ttf
+          cp app/src/main/res/font/anek_bangla_bold_font.ttf app/src/main/assets/fonts/anek_bangla_bold.ttf
           ls -la app/src/main/res/font/ app/src/main/assets/fonts/
           python3 - <<'PY'
-          for f in ['app/src/main/assets/fonts/hind_siliguri.ttf','app/src/main/assets/fonts/hind_siliguri_bold.ttf']:
+          for f in ['app/src/main/assets/fonts/anek_bangla.ttf','app/src/main/assets/fonts/anek_bangla_bold.ttf']:
               data=open(f,'rb').read()
               print(f, len(data), data[:4])
               assert data[:4] in (b'\x00\x01\x00\x00',b'OTTO',b'true'), 'not a font'
-          print('Hind Siliguri fonts verified')
+              assert len(data) > 50000, 'font too small'
+              assert 'Anek Bangla'.encode('utf-16-be') in data, 'font name is not Anek Bangla'
+          print('Anek Bangla static fonts verified')
           PY
       - name: Restore persistent signing keystore from secrets
         env:
@@ -60,6 +72,7 @@ jobs:
           sha256sum TanvirRoutineWidget.apk
           $ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs TanvirRoutineWidget.apk
           $ANDROID_HOME/build-tools/34.0.0/aapt dump badging TanvirRoutineWidget.apk | head -20
+          unzip -l TanvirRoutineWidget.apk | grep -E "anek|widget_preview" || true
       - uses: actions/upload-artifact@v4
         with:
           name: TanvirRoutineWidget
