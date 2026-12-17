@@ -10,11 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip v2 project if needed
+      - name: Unzip v3 project if needed
         run: |
-          if [ -f tanvir-routine-widget-v2.zip ]; then unzip -o tanvir-routine-widget-v2.zip; fi
-          rm -f app/src/main/res/font/playfair_display.xml app/src/main/res/layout/widget_routine.xml
-          rm -f app/src/main/res/font/playfair_display_regular.ttf app/src/main/res/font/playfair_display_bold.ttf
+          if [ -f tanvir-routine-widget-v3.zip ]; then unzip -o tanvir-routine-widget-v3.zip; fi
           ls -la
       - uses: actions/setup-java@v4
         with:
@@ -23,12 +21,32 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Download Hind Siliguri fonts
+      - name: Download Mahfuz Maruf font (official FontBD free download) + Hind Siliguri fallback
         run: |
-          mkdir -p app/src/main/res/font
+          mkdir -p app/src/main/res/font /tmp/mahfuz
+          curl -L -A "Mozilla/5.0" -o /tmp/mahfuz/download.bin "https://fontbd.com/download-font?cp-font-id=2423"
+          file /tmp/mahfuz/download.bin; ls -la /tmp/mahfuz/
+          cd /tmp/mahfuz
+          if unzip -t download.bin >/dev/null 2>&1; then unzip -o download.bin; fi
+          find . -type f | head -50
+          FONT=$(find . -type f \( -iname "*unicode*.ttf" -o -iname "*unicode*.otf" \) | head -1)
+          if [ -z "$FONT" ]; then FONT=$(find . -type f \( -iname "*.ttf" -o -iname "*.otf" \) ! -iname "*ansi*" ! -iname "*bijoy*" | head -1); fi
+          if [ -z "$FONT" ] && file download.bin | grep -qiE "truetype|opentype|font"; then FONT=download.bin; fi
+          if [ -z "$FONT" ]; then echo "::error::Mahfuz Maruf font file not found in FontBD download"; exit 1; fi
+          echo "Using font: $FONT"
+          cp "$FONT" "$GITHUB_WORKSPACE/app/src/main/res/font/mahfuz_maruf_font.ttf"
+          cd "$GITHUB_WORKSPACE"
           curl -L -o app/src/main/res/font/hind_siliguri_regular.ttf "https://github.com/google/fonts/raw/main/ofl/hindsiliguri/HindSiliguri-Regular.ttf"
           curl -L -o app/src/main/res/font/hind_siliguri_bold_font.ttf "https://github.com/google/fonts/raw/main/ofl/hindsiliguri/HindSiliguri-Bold.ttf"
           ls -la app/src/main/res/font/
+          python3 - <<'PY'
+          import struct
+          data=open('app/src/main/res/font/mahfuz_maruf_font.ttf','rb').read()
+          print('font bytes',len(data),'magic',data[:4])
+          assert data[:4] in (b'\x00\x01\x00\x00',b'OTTO',b'true',b'typ1'), 'not a TTF/OTF font'
+          assert b'Mahfuz' in data or 'মাহফুজ'.encode('utf-16-be') in data or b'Maruf' in data, 'font name Mahfuz/Maruf not found'
+          print('Mahfuz Maruf font verified')
+          PY
       - name: Restore persistent signing keystore from secrets
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
