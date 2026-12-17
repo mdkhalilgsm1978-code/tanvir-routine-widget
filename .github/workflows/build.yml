@@ -16,7 +16,7 @@ jobs:
           rm -rf app/src/main/java/com/tanvir/routinewidget
           rm -rf app/src/main/res/layout app/src/main/res/font app/src/main/res/drawable app/src/main/res/drawable-anydpi app/src/main/res/drawable-nodpi app/src/main/res/xml app/src/main/res/xml-v31 app/src/main/res/values app/src/main/assets
           rm -rf app/build
-          if [ -f tanvir-routine-widget-v61b.zip ]; then unzip -o tanvir-routine-widget-v61b.zip; fi
+          if [ -f tanvir-routine-widget-v62.zip ]; then unzip -o tanvir-routine-widget-v62.zip; fi
           ls -la app/src/main/java/com/tanvir/routinewidget/ app/src/main/res/
       - uses: actions/setup-java@v4
         with:
