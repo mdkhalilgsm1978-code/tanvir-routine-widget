@@ -35,6 +35,11 @@ jobs:
           echo "STORE_PASSWORD=$PASS" >> $GITHUB_ENV
           echo "KEY_PASSWORD=$PASS" >> $GITHUB_ENV
           keytool -genkeypair -v -keystore release.p12 -storetype PKCS12 -alias tanvir -keyalg RSA -keysize 2048 -validity 10950 -storepass "$PASS" -keypass "$PASS" -dname "CN=Tanvir Routine, O=Tanvir, C=BD"
+      - name: Patch RemoteViews text color for compile SDK
+        run: |
+          grep -R "setTextViewTextColor" -n app/src/main/java || true
+          find app/src/main/java -name "*.java" -exec sed -i 's/\.setTextViewTextColor(\([^,]*\),/.setInt(\1, "setTextColor",/' {} +
+          grep -R "setTextColor" -n app/src/main/java || true
       - name: Build release APK
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/release.p12
