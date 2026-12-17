@@ -10,9 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project if needed
+      - name: Unzip v2 project if needed
         run: |
-          if [ -f tanvir-routine-widget.zip ]; then unzip -o tanvir-routine-widget.zip; fi
+          if [ -f tanvir-routine-widget-v2.zip ]; then unzip -o tanvir-routine-widget-v2.zip; fi
+          rm -f app/src/main/res/font/playfair_display.xml app/src/main/res/layout/widget_routine.xml
+          rm -f app/src/main/res/font/playfair_display_regular.ttf app/src/main/res/font/playfair_display_bold.ttf
           ls -la
       - uses: actions/setup-java@v4
         with:
@@ -21,28 +23,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Download fonts
+      - name: Download Hind Siliguri fonts
         run: |
           mkdir -p app/src/main/res/font
-          curl -L -o app/src/main/res/font/playfair_display_regular.ttf "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf"
-          cp app/src/main/res/font/playfair_display_regular.ttf app/src/main/res/font/playfair_display_bold.ttf
           curl -L -o app/src/main/res/font/hind_siliguri_regular.ttf "https://github.com/google/fonts/raw/main/ofl/hindsiliguri/HindSiliguri-Regular.ttf"
           curl -L -o app/src/main/res/font/hind_siliguri_bold_font.ttf "https://github.com/google/fonts/raw/main/ofl/hindsiliguri/HindSiliguri-Bold.ttf"
           ls -la app/src/main/res/font/
-      - name: Generate signing keystore in CI
+      - name: Restore persistent signing keystore from secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          PASS=$(openssl rand -hex 16)
-          echo "STORE_PASSWORD=$PASS" >> $GITHUB_ENV
-          echo "KEY_PASSWORD=$PASS" >> $GITHUB_ENV
-          keytool -genkeypair -v -keystore release.p12 -storetype PKCS12 -alias tanvir -keyalg RSA -keysize 2048 -validity 10950 -storepass "$PASS" -keypass "$PASS" -dname "CN=Tanvir Routine, O=Tanvir, C=BD"
-      - name: Patch RemoteViews text color for compile SDK
-        run: |
-          grep -R "setTextViewTextColor" -n app/src/main/java || true
-          find app/src/main/java -name "*.java" -exec sed -i 's/\.setTextViewTextColor(\([^,]*\),/.setInt(\1, "setTextColor",/' {} +
-          grep -R "setTextColor" -n app/src/main/java || true
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::KEYSTORE_B64 secret missing"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > release.p12
+          ls -la release.p12
       - name: Build release APK
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/release.p12
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle assembleRelease --stacktrace
       - name: Verify APK
         run: |
