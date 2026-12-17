@@ -1,0 +1,53 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project if needed
+        run: |
+          if [ -f tanvir-routine-widget.zip ]; then unzip -o tanvir-routine-widget.zip; fi
+          ls -la
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Download fonts
+        run: |
+          mkdir -p app/src/main/res/font
+          curl -L -o app/src/main/res/font/playfair_display_regular.ttf "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf"
+          cp app/src/main/res/font/playfair_display_regular.ttf app/src/main/res/font/playfair_display_bold.ttf
+          curl -L -o app/src/main/res/font/hind_siliguri_regular.ttf "https://github.com/google/fonts/raw/main/ofl/hindsiliguri/HindSiliguri-Regular.ttf"
+          curl -L -o app/src/main/res/font/hind_siliguri_bold_font.ttf "https://github.com/google/fonts/raw/main/ofl/hindsiliguri/HindSiliguri-Bold.ttf"
+          ls -la app/src/main/res/font/
+      - name: Generate signing keystore in CI
+        run: |
+          PASS=$(openssl rand -hex 16)
+          echo "STORE_PASSWORD=$PASS" >> $GITHUB_ENV
+          echo "KEY_PASSWORD=$PASS" >> $GITHUB_ENV
+          keytool -genkeypair -v -keystore release.p12 -storetype PKCS12 -alias tanvir -keyalg RSA -keysize 2048 -validity 10950 -storepass "$PASS" -keypass "$PASS" -dname "CN=Tanvir Routine, O=Tanvir, C=BD"
+      - name: Build release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/release.p12
+        run: gradle assembleRelease --stacktrace
+      - name: Verify APK
+        run: |
+          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
+          cp "$APK" TanvirRoutineWidget.apk
+          ls -la TanvirRoutineWidget.apk
+          sha256sum TanvirRoutineWidget.apk
+          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs TanvirRoutineWidget.apk
+          $ANDROID_HOME/build-tools/34.0.0/aapt dump badging TanvirRoutineWidget.apk | head -20
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TanvirRoutineWidget
+          path: TanvirRoutineWidget.apk
