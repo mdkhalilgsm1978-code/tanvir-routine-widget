@@ -62,3 +62,15 @@ jobs:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle assembleRelease --stacktrace
+      - name: Verify APK
+        run: |
+          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
+          cp "$APK" TanvirRoutineWidget.apk
+          ls -la TanvirRoutineWidget.apk
+          sha256sum TanvirRoutineWidget.apk
+          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs TanvirRoutineWidget.apk
+          $ANDROID_HOME/build-tools/34.0.0/aapt dump badging TanvirRoutineWidget.apk | head -20
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TanvirRoutineWidget
+          path: TanvirRoutineWidget.apk
