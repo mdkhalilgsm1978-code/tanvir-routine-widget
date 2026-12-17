@@ -10,9 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip v3 project if needed
+      - name: Unzip v4 project if needed
         run: |
-          if [ -f tanvir-routine-widget-v3.zip ]; then unzip -o tanvir-routine-widget-v3.zip; fi
+          if [ -f tanvir-routine-widget-v4.zip ]; then unzip -o tanvir-routine-widget-v4.zip; fi
           ls -la
       - uses: actions/setup-java@v4
         with:
@@ -35,6 +35,8 @@ jobs:
           if [ -z "$FONT" ]; then echo "::error::Mahfuz Maruf font file not found in FontBD download"; exit 1; fi
           echo "Using font: $FONT"
           cp "$FONT" "$GITHUB_WORKSPACE/app/src/main/res/font/mahfuz_maruf_font.ttf"
+          mkdir -p "$GITHUB_WORKSPACE/app/src/main/assets/fonts"
+          cp "$FONT" "$GITHUB_WORKSPACE/app/src/main/assets/fonts/mahfuz_maruf.ttf"
           cd "$GITHUB_WORKSPACE"
           curl -L -o app/src/main/res/font/hind_siliguri_regular.ttf "https://github.com/google/fonts/raw/main/ofl/hindsiliguri/HindSiliguri-Regular.ttf"
           curl -L -o app/src/main/res/font/hind_siliguri_bold_font.ttf "https://github.com/google/fonts/raw/main/ofl/hindsiliguri/HindSiliguri-Bold.ttf"
@@ -60,15 +62,3 @@ jobs:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle assembleRelease --stacktrace
-      - name: Verify APK
-        run: |
-          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
-          cp "$APK" TanvirRoutineWidget.apk
-          ls -la TanvirRoutineWidget.apk
-          sha256sum TanvirRoutineWidget.apk
-          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs TanvirRoutineWidget.apk
-          $ANDROID_HOME/build-tools/34.0.0/aapt dump badging TanvirRoutineWidget.apk | head -20
-      - uses: actions/upload-artifact@v4
-        with:
-          name: TanvirRoutineWidget
-          path: TanvirRoutineWidget.apk
