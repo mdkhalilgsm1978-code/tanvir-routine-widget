@@ -10,13 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip v6.0 project (clean) if needed
+      - name: Unzip v6.1 project (clean) if needed
         run: |
           # Clean stale files from previous versions so build is v6.0 source only
           rm -rf app/src/main/java/com/tanvir/routinewidget
           rm -rf app/src/main/res/layout app/src/main/res/font app/src/main/res/drawable app/src/main/res/drawable-anydpi app/src/main/res/drawable-nodpi app/src/main/res/xml app/src/main/res/xml-v31 app/src/main/res/values app/src/main/assets
           rm -rf app/build
-          if [ -f tanvir-routine-widget-v60.zip ]; then unzip -o tanvir-routine-widget-v60.zip; fi
+          if [ -f tanvir-routine-widget-v61.zip ]; then unzip -o tanvir-routine-widget-v61.zip; fi
           ls -la app/src/main/java/com/tanvir/routinewidget/ app/src/main/res/
       - uses: actions/setup-java@v4
         with:
