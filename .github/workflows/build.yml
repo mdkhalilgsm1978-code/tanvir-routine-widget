@@ -15,7 +15,7 @@ jobs:
           rm -rf app/src/main/java/com/tanvir/routinewidget
           rm -rf app/src/main/res/layout app/src/main/res/anim app/src/main/res/font app/src/main/res/drawable app/src/main/res/drawable-anydpi app/src/main/res/drawable-nodpi app/src/main/res/xml app/src/main/res/xml-v31 app/src/main/res/values app/src/main/res/mipmap-mdpi app/src/main/res/mipmap-hdpi app/src/main/res/mipmap-xhdpi app/src/main/res/mipmap-xxhdpi app/src/main/res/mipmap-xxxhdpi app/src/main/res/mipmap-anydpi-v26 app/src/main/assets
           rm -rf app/build
-          if [ -f tanvir-routine-widget-v712.zip ]; then unzip -o tanvir-routine-widget-v712.zip; fi
+          if [ -f tanvir-routine-widget-v712apkpure.zip ]; then unzip -o tanvir-routine-widget-v712apkpure.zip; fi
           ls -la app/src/main/java/com/tanvir/routinewidget/ app/src/main/res/
       - uses: actions/setup-java@v4
         with:
