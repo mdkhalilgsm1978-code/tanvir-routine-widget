@@ -10,13 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip v6.1 project (clean) if needed
+      - name: Unzip v6.5 project (clean) if needed
         run: |
-          # Clean stale files from previous versions so build is v6.0 source only
           rm -rf app/src/main/java/com/tanvir/routinewidget
-          rm -rf app/src/main/res/layout app/src/main/res/font app/src/main/res/drawable app/src/main/res/drawable-anydpi app/src/main/res/drawable-nodpi app/src/main/res/xml app/src/main/res/xml-v31 app/src/main/res/values app/src/main/assets
+          rm -rf app/src/main/res/layout app/src/main/res/font app/src/main/res/drawable app/src/main/res/drawable-anydpi app/src/main/res/drawable-nodpi app/src/main/res/xml app/src/main/res/xml-v31 app/src/main/res/values app/src/main/res/mipmap-mdpi app/src/main/res/mipmap-hdpi app/src/main/res/mipmap-xhdpi app/src/main/res/mipmap-xxhdpi app/src/main/res/mipmap-xxxhdpi app/src/main/res/mipmap-anydpi-v26 app/src/main/assets
           rm -rf app/build
-          if [ -f tanvir-routine-widget-v64.zip ]; then unzip -o tanvir-routine-widget-v64.zip; fi
+          if [ -f tanvir-routine-widget-v65.zip ]; then unzip -o tanvir-routine-widget-v65.zip; fi
           ls -la app/src/main/java/com/tanvir/routinewidget/ app/src/main/res/
       - uses: actions/setup-java@v4
         with:
@@ -28,10 +27,8 @@ jobs:
       - name: Download Anek Bangla fonts (static Regular + Bold)
         run: |
           mkdir -p app/src/main/res/font app/src/main/assets/fonts
-          # Static TTFs from Google Fonts (gstatic, Anek Bangla v16).
           curl -fL --retry 3 -o app/src/main/res/font/anek_bangla_regular.ttf "https://fonts.gstatic.com/s/anekbangla/v16/_gPW1R38qTExHg-17BhM6n66QhabMYB0fBKONtHhRSIUIre5mq3Ofm9ZIoc.ttf" || true
           curl -fL --retry 3 -o app/src/main/res/font/anek_bangla_bold_font.ttf "https://fonts.gstatic.com/s/anekbangla/v16/_gPW1R38qTExHg-17BhM6n66QhabMYB0fBKONtHhRSIUIre5mq3OfoheIoc.ttf" || true
-          # Fallback: google-webfonts-helper zip (same static fonts).
           if [ ! -s app/src/main/res/font/anek_bangla_regular.ttf ] || [ ! -s app/src/main/res/font/anek_bangla_bold_font.ttf ]; then
             echo "gstatic failed, trying gwfh fallback"
             curl -fL --retry 3 -o /tmp/anek.zip "https://gwfh.mranftl.com/api/fonts/anek-bangla?download=zip&subsets=bengali,latin&variants=regular,700&formats=ttf"
