@@ -1,0 +1,12 @@
+{
+  "version": "7.1.0-bundle1",
+  "bundleUrl": "https://mdkhalilgsm1978-code.github.io/tanvir-routine-widget/habitly-bundle-7.1.0.zip",
+  "sha256": "270b7c07a548ceba02fa7e3c79601ed7940ec4b37db394d9cfb74193b8c3c694",
+  "minApkVersion": 21,
+  "changelog": {
+    "bn": "নতুন: ৫টা tab, হ্যাবিট, পরিসংখ্যান, টেমপ্লেট, reminder, নামাজের সময়, ৭টা ভাষা, ব্যাকআপ।",
+    "en": "New: 5 tabs, habits, stats, templates, reminders, prayer times, 7 languages, backup."
+  },
+  "apkUrl": "https://mdkhalilgsm1978-code.github.io/tanvir-routine-widget/TanvirRoutine-v7.1.apk",
+  "apkSha256": "1430def655740992dd710f917ebb64843e8f2e2a99eaad22a6e2322cc7487586"
+}
