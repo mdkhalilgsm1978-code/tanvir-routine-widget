@@ -10,12 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip v6.7 project (clean) if needed
+      - name: Unzip v6.8 project (clean) if needed
         run: |
           rm -rf app/src/main/java/com/tanvir/routinewidget
           rm -rf app/src/main/res/layout app/src/main/res/font app/src/main/res/drawable app/src/main/res/drawable-anydpi app/src/main/res/drawable-nodpi app/src/main/res/xml app/src/main/res/xml-v31 app/src/main/res/values app/src/main/res/mipmap-mdpi app/src/main/res/mipmap-hdpi app/src/main/res/mipmap-xhdpi app/src/main/res/mipmap-xxhdpi app/src/main/res/mipmap-xxxhdpi app/src/main/res/mipmap-anydpi-v26 app/src/main/assets
           rm -rf app/build
-          if [ -f tanvir-routine-widget-v67.zip ]; then unzip -o tanvir-routine-widget-v67.zip; fi
+          if [ -f tanvir-routine-widget-v68.zip ]; then unzip -o tanvir-routine-widget-v68.zip; fi
           ls -la app/src/main/java/com/tanvir/routinewidget/ app/src/main/res/
       - uses: actions/setup-java@v4
         with:
